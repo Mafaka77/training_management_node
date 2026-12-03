@@ -36,7 +36,7 @@
         <button v-if="isFoundation" @click="openAddEnrollment" class="group relative inline-flex items-center gap-2 px-4 py-2.5 
                  bg-emerald-700 hover:bg-emerald-800 text-white 
                  text-xs font-semibold rounded-xl transition-all duration-200 
-                 shadow-md shadow-emerald-700/20 active:scale-95 cursor-pointer">
+                 shadow-md shadow-emerald-700/20 active:scale-95 cursor-pointer" title="Enroll Mandatory Trainees">
           <div
             class="flex items-center justify-center w-4 h-4 rounded-lg bg-white/20 group-hover:rotate-90 transition-transform duration-300">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24"
@@ -44,7 +44,22 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
             </svg>
           </div>
-          <span>New Enrollment</span>
+          <span>Mandatory Enrollment</span>
+        </button>
+
+        <button v-else @click="openOtherEnrollment" class="group relative inline-flex items-center gap-2 px-4 py-2.5 
+                 bg-indigo-600 hover:bg-indigo-700 text-white 
+                 text-xs font-semibold rounded-xl transition-all duration-200 
+                 shadow-md shadow-indigo-600/20 active:scale-95 cursor-pointer" title="Enroll Trainees">
+          <div
+            class="flex items-center justify-center w-4 h-4 rounded-lg bg-white/20 group-hover:scale-110 transition-transform duration-300">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+            </svg>
+          </div>
+          <span>Enroll Trainee</span>
         </button>
       </div>
     </div>
@@ -248,8 +263,12 @@
     </div>
   </div>
 
-  <!-- Dedicated Create / New Enrollment Component -->
+  <!-- Dedicated Create / New Enrollment Component (Mandatory) -->
   <CreateEnrollment :show="showSearchModal" :program-id="targetProgramId" @close="showSearchModal = false"
+    @enrolled="handleEnrolled" />
+
+  <!-- Dedicated Create / Enrollment Component for Other Trainees -->
+  <CreateOther :show="showOtherEnrollmentModal" :program-id="targetProgramId" @close="showOtherEnrollmentModal = false"
     @enrolled="handleEnrolled" />
 
   <ViewEnrollment :show="showDetailsModal" :enrollment="enrollment" :loading="isLoading" :userHistory="userHistory"
@@ -274,6 +293,7 @@ import DeleteDialog from '../../../../components/ui/DeleteDialog.vue';
 import { useAlertStore } from '../../../../store/alertStore';
 import { useEnrollmentStore } from '../../../../store/enrollmentStore';
 import CreateEnrollment from './Create.vue';
+import CreateOther from './CreateOther.vue';
 import ViewEnrollment from './View.vue';
 
 const props = defineProps({
@@ -296,6 +316,7 @@ let searchTimer = null;
 // Modal States
 const { isLoading } = storeToRefs(store);
 const showSearchModal = ref(false);
+const showOtherEnrollmentModal = ref(false);
 const showDetailsModal = ref(false);
 const isDeleteDialogOpen = ref(false);
 const selectedEnrollmentToDelete = ref(null);
@@ -330,6 +351,10 @@ const isExporting = ref(false);
 
 const openAddEnrollment = () => {
   showSearchModal.value = true;
+};
+
+const openOtherEnrollment = () => {
+  showOtherEnrollmentModal.value = true;
 };
 
 const exportApproved = async () => {

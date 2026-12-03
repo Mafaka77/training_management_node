@@ -25,6 +25,13 @@ export const useEnrollmentStore = defineStore('enrollment', {
             totalPages: 1,
             limit: 12
         },
+        eligibleUsers: [],
+        eligiblePagination: {
+            totalRecords: 0,
+            currentPage: 1,
+            totalPages: 1,
+            limit: 20
+        },
         userHistory: [],
         selectedTraineeList: [],
         trainingDetails: {},
@@ -144,6 +151,35 @@ export const useEnrollmentStore = defineStore('enrollment', {
                 }
             } catch (ex) {
                 console.error("Failed to fetch foundation users:", ex);
+            } finally {
+                this.isLoading = false;
+            }
+        },
+        async getEligibleUsersByProgram(trainingId, params = {}) {
+            this.isLoading = true;
+            try {
+                const queryParams = {
+                    page: params.page || 1,
+                    limit: params.limit || 20,
+                    search: params.search || '',
+                    sortBy: params.sortBy || 'full_name',
+                    sortOrder: params.sortOrder || 'asc',
+                    group: params.group || ''
+                };
+
+                const response = await api.get(`/enrollment/eligible-users/${trainingId}`, {
+                    params: queryParams
+                });
+
+                if (response.status === 200 && response.data.status === 200) {
+                    this.eligibleUsers = response.data.data;
+                    this.eligiblePagination = response.data.pagination;
+                    return { success: true, data: response.data.data, pagination: response.data.pagination };
+                }
+                return { success: false, message: response.data?.message || 'Failed to fetch trainees' };
+            } catch (ex) {
+                console.error("Failed to fetch eligible users:", ex);
+                return { success: false, message: ex.message };
             } finally {
                 this.isLoading = false;
             }

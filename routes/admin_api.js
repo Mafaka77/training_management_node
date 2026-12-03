@@ -77,7 +77,8 @@ router.get('/directors', authenticate, authorizeRoles('Admin', 'Director'), uplo
 router.put('/program/:programId/status', authenticate, authorizeRoles('Admin', 'Director', 'Course Director'), upload.none(), trainingController.updateStatus);
 router.get('/enrollments/:programId', authenticate, authorizeRoles('Admin', 'Director', 'Course Director'), upload.none(), trainingController.getEnrollmentsByProgram);
 router.get('/enrollment/foundation-users', authenticate, authorizeRoles('Admin', 'Director', 'Course Director'), upload.none(), trainingController.searchFoundationUsers);
-router.get('/enrollment/foundation-users/group/:trainingId', authenticate, authorizeRoles('Admin', 'Director', 'Course Director'), upload.none(), trainingController.getFoundationUsersByGroup)
+router.get('/enrollment/foundation-users/group/:trainingId', authenticate, authorizeRoles('Admin', 'Director', 'Course Director'), upload.none(), trainingController.getFoundationUsersByGroup);
+router.get('/enrollment/eligible-users/:trainingId', authenticate, authorizeRoles('Admin', 'Director', 'Course Director'), upload.none(), trainingController.getEligibleUsersByProgram);
 router.post('/enrollment/:trainingId', authenticate, authorizeRoles('Admin', 'Director', 'Course Director'), upload.none(), trainingController.enrollInTraining);
 router.get('/enrollment/history/:userId', authenticate, authorizeRoles('Admin', 'Director', 'Course Director'), upload.none(), trainingController.getTraineeEnrollmentHistory);
 router.get('/enrollment/:enrollmentId/details', authenticate, authorizeRoles('Admin', 'Director', 'Course Director'), upload.none(), trainingController.getEnrollmentDetails);
@@ -132,6 +133,7 @@ router.post('/documents', authenticate, authorizeRoles('Admin', 'Director', 'Cou
 router.delete('/document/:id', authenticate, authorizeRoles('Admin', 'Director', 'Course Director'), upload.none(), require('../controllers/admin/admin_document_controller').deleteDocument);
 router.get('/documents', authenticate, authorizeRoles('Admin', 'Director', 'Course Director'), upload.none(), require('../controllers/admin/admin_document_controller').getAllDocuments);
 router.get('/document/:id', authenticate, authorizeRoles('Admin', 'Director', 'Course Director'), upload.none(), require('../controllers/admin/admin_document_controller').getDocumentById);
+router.put('/document/:id', authenticate, authorizeRoles('Admin', 'Director', 'Course Director'), fileUpload.single('document'), require('../controllers/admin/admin_document_controller').updateDocument);
 
 //TICKET
 router.get('/tickets', authenticate, authorizeRoles('Admin', 'Director'), upload.none(), require('../controllers/admin/admin_ticket_controller').getAllTickets);

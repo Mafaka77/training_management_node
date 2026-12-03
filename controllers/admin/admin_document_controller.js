@@ -142,3 +142,74 @@ exports.getDocumentById = async (req, res) => {
         res.status(STATUS.INTERNAL_SERVER_ERROR).json({ message: "Server Error", status: STATUS.INTERNAL_SERVER_ERROR });
     }
 };
+
+exports.updateDocument = async (req, res) => {
+    const { id } = req.params;
+    try {
+        const document = await Document.findById(id);
+        if (!document) {
+            if (req.file) {
+                fs.unlink(req.file.path, () => {});
+            }
+            return res.status(STATUS.OK).json({ message: "Document not found", status: STATUS.NOT_FOUND });
+        }
+
+        const { title, description, accessRoles } = req.body;
+
+        if (title !== undefined) {
+            const trimmedTitle = String(title).trim();
+            if (!trimmedTitle) {
+                if (req.file) {
+                    fs.unlink(req.file.path, () => {});
+                }
+                return res.status(STATUS.OK).json({ message: "Document title is required", status: STATUS.BAD_REQUEST });
+            }
+            document.title = trimmedTitle;
+        }
+
+        if (description !== undefined) {
+            document.description = description;
+        }
+
+        if (accessRoles !== undefined) {
+            let parsedRoles = accessRoles;
+            if (typeof accessRoles === 'string') {
+                try {
+                    parsedRoles = JSON.parse(accessRoles);
+                } catch {
+                    parsedRoles = accessRoles.split(',').map(r => r.trim()).filter(Boolean);
+                }
+            }
+            if (Array.isArray(parsedRoles) && parsedRoles.length > 0) {
+                document.accessRoles = parsedRoles;
+            }
+        }
+
+        if (req.file) {
+            if (document.fileUrl) {
+                const oldFilePath = path.join(__dirname, '../../', document.fileUrl);
+                fs.unlink(oldFilePath, (err) => {
+                    if (err) {
+                        console.warn('Old file not found or already deleted:', oldFilePath);
+                    }
+                });
+            }
+            document.fileUrl = `/uploads/${req.file.filename}`;
+            document.fileType = req.file.mimetype;
+        }
+
+        await document.save();
+
+        res.status(STATUS.OK).json({
+            message: "Document updated successfully",
+            document,
+            status: STATUS.OK
+        });
+    } catch (error) {
+        if (req.file) {
+            fs.unlink(req.file.path, () => {});
+        }
+        console.error("Error updating document:", error);
+        res.status(STATUS.INTERNAL_SERVER_ERROR).json({ message: error.message || "Server Error", status: STATUS.INTERNAL_SERVER_ERROR });
+    }
+};

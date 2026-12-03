@@ -525,7 +525,7 @@ exports.getUpcomingTrainings = async (req, res) => {
     try {
         // Parse offset & limit from query params
         const offset = parseInt(req.query.offset) || 0;  // default: 0
-        const limit = parseInt(req.query.limit) || 10;   // default: 10
+        const limit = parseInt(req.query.limit) || 5;   // default: 10
 
         // Count total upcoming trainings (for frontend pagination info)
         const total = await TrainingProgram.countDocuments({ t_status: "Upcoming" });

@@ -125,14 +125,39 @@ export const useMasterStore = defineStore('master', {
             }
         },
         async fetchDocuments() {
-            this.isCatLoading = true;
+            this.isDocLoading = true;
             try {
                 const response = await api.get('/documents');
                 this.documents = response.data.documents;
             } catch (error) {
-                console.error("Error fetching categories:", error);
+                console.error("Error fetching documents:", error);
             } finally {
-                this.isCatLoading = false;
+                this.isDocLoading = false;
+            }
+        },
+        async fetchDocument(id) {
+            try {
+                const response = await api.get(`/document/${id}`);
+                if (response.data?.status === 200 && response.data?.document) {
+                    return { success: true, data: response.data.document };
+                }
+                return { success: false, message: response.data?.message || "Document not found" };
+            } catch (err) {
+                return { success: false, message: err.response?.data?.message || "Failed to fetch document" };
+            }
+        },
+        async updateDocument(id, data) {
+            try {
+                const response = await api.put(`/document/${id}`, data, {
+                    headers: { 'Content-Type': 'multipart/form-data' }
+                });
+                const isSuccess = response.status === 200 && response.data?.status === 200;
+                if (!isSuccess) {
+                    return { success: false, message: response.data?.message || "Update failed" };
+                }
+                return { success: true, message: response.data?.message || "Document updated successfully", data: response.data?.document };
+            } catch (err) {
+                return { success: false, message: err.response?.data?.message || err.message || "Update failed" };
             }
         },
         async submitDocument(data) {

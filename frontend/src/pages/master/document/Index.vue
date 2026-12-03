@@ -61,8 +61,9 @@
           </p>
         </div>
 
-        <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+        <div class="flex gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
           <router-link :to="{ name: 'master.documents.edit', params: { id: cat._id } }"
+            title="Edit Document"
             class="p-2 rounded-lg text-zinc-500 hover:bg-blue-50 dark:hover:bg-blue-500/10 hover:text-blue-600 transition-colors">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -71,7 +72,8 @@
           </router-link>
 
           <button @click="openDeleteModal(cat)"
-            class="p-2 rounded-lg text-zinc-500 hover:bg-red-50 dark:hover:bg-red-500/10 hover:text-red-600 transition-colors">
+            title="Delete Document"
+            class="p-2 rounded-lg text-zinc-500 hover:bg-red-50 dark:hover:bg-red-500/10 hover:text-red-600 transition-colors cursor-pointer">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -93,11 +95,11 @@
       </div>
     </template>
 
-    <template #title>Delete Room</template>
+    <template #title>Delete Document</template>
 
     <template #content>
       Are you sure you want to delete <span class="font-bold text-zinc-900 dark:text-zinc-100">{{
-        roomToDelete?.room_name }}</span>?
+        docToDelete?.title }}</span>?
       This will permanently remove the data from the server.
     </template>
 

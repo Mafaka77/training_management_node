@@ -6,8 +6,8 @@ exports.getAllTickets = async (req, res) => {
     try {
         let { page = 1, limit = 10, search = "", status, priority, category } = req.query;
 
-        page = parseInt(page);
-        limit = parseInt(limit);
+        page = Math.max(1, parseInt(page) || 1);
+        limit = Math.max(1, parseInt(limit) || 10);
         const skip = (page - 1) * limit;
 
         // Build filter dynamically
@@ -40,7 +40,7 @@ exports.getAllTickets = async (req, res) => {
                 total,
                 page,
                 limit,
-                totalPages: Math.ceil(total / limit)
+                totalPages: Math.ceil(total / limit) || 1
             }
         });
     } catch (error) {

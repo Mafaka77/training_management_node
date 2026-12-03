@@ -107,15 +107,16 @@
             <div
                 class="p-4 border-t border-zinc-100 dark:border-white/5 bg-zinc-50/30 dark:bg-white/[0.01] flex items-center justify-between">
                 <p class="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">
-                    Page {{ pagination.currentPage }} of {{ pagination.totalPages }}
+                    Page {{ pagination?.page || 1 }} of {{ pagination?.totalPages || 1 }}
                 </p>
                 <div class="flex gap-2">
-                    <button @click="prevPage" :disabled="pagination.currentPage === 1"
-                        class="px-4 py-2 text-[10px] font-black uppercase tracking-widest rounded-xl border border-zinc-200 dark:border-white/10 disabled:opacity-30 hover:bg-white dark:hover:bg-white/5 transition-all">
+                    <button @click="prevPage" :disabled="(pagination?.page || 1) <= 1 || isTicketLoading"
+                        class="px-4 py-2 text-[10px] font-black uppercase tracking-widest rounded-xl border border-zinc-200 dark:border-white/10 disabled:opacity-30 hover:bg-white dark:hover:bg-white/5 transition-all cursor-pointer disabled:cursor-not-allowed">
                         Prev
                     </button>
-                    <button @click="nextPage" :disabled="pagination.currentPage === pagination.totalPages"
-                        class="px-4 py-2 text-[10px] font-black uppercase tracking-widest rounded-xl border border-zinc-200 dark:border-white/10 disabled:opacity-30 hover:bg-white dark:hover:bg-white/5 transition-all">
+                    <button @click="nextPage"
+                        :disabled="(pagination?.page || 1) >= (pagination?.totalPages || 1) || isTicketLoading"
+                        class="px-4 py-2 text-[10px] font-black uppercase tracking-widest rounded-xl border border-zinc-200 dark:border-white/10 disabled:opacity-30 hover:bg-white dark:hover:bg-white/5 transition-all cursor-pointer disabled:cursor-not-allowed">
                         Next
                     </button>
                 </div>
@@ -150,8 +151,15 @@ const formatDate = (date) => {
     }) : '---';
 };
 
-const prevPage = () => { if (pagination.value.currentPage > 1) store.fetchTickets(pagination.value.currentPage - 1); };
-const nextPage = () => { if (pagination.value.currentPage < pagination.value.totalPages) store.fetchTickets(pagination.value.currentPage + 1); };
+const prevPage = () => {
+    const current = pagination.value?.page || 1;
+    if (current > 1) store.fetchTickets(current - 1);
+};
+const nextPage = () => {
+    const current = pagination.value?.page || 1;
+    const totalPages = pagination.value?.totalPages || 1;
+    if (current < totalPages) store.fetchTickets(current + 1);
+};
 
 onMounted(() => {
     store.fetchTickets();

@@ -600,6 +600,87 @@ exports.getFoundationUsersByGroup = async (req, res) => {
     }
 }
 
+exports.getEligibleUsersByProgram = async (req, res) => {
+    try {
+        const { trainingId } = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(trainingId)) {
+            return res.status(STATUS.BAD_REQUEST).json({ message: "Invalid training ID", status: STATUS.BAD_REQUEST });
+        }
+
+        const page = Math.max(1, parseInt(req.query.page) || 1);
+        const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 20));
+        const search = req.query.search ? req.query.search.trim() : '';
+        const sortBy = req.query.sortBy || 'full_name';
+        const sortOrder = req.query.sortOrder === 'desc' ? -1 : 1;
+
+        const training = await TrainingProgram.findById(trainingId);
+        if (!training) {
+            return res.status(STATUS.NOT_FOUND).json({ message: "Training not found", status: STATUS.NOT_FOUND });
+        }
+
+        const traineeRole = await Role.findOne({ name: { $regex: /^trainee$/i } });
+
+        const existingEnrollments = await Enrollment.find({ training_program: trainingId }).select("user").lean();
+        const enrolledUserIds = existingEnrollments.map(e => e.user);
+
+        const dbQuery = {
+            is_blacklisted: false,
+            _id: { $nin: enrolledUserIds }
+        };
+
+        if (traineeRole) {
+            dbQuery.roles = traineeRole._id;
+        }
+
+        // Apply Search Filter (Name, Email, Mobile, Department, Designation)
+        if (search) {
+            dbQuery.$or = [
+                { full_name: { $regex: search, $options: 'i' } },
+                { email: { $regex: search, $options: 'i' } },
+                { mobile: { $regex: search, $options: 'i' } },
+                { department: { $regex: search, $options: 'i' } },
+                { designation: { $regex: search, $options: 'i' } }
+            ];
+        }
+
+        const allowedSortFields = ['full_name', 'department', 'designation', 'createdAt'];
+        const safeSortBy = allowedSortFields.includes(sortBy) ? sortBy : 'full_name';
+        const sortOptions = {};
+        sortOptions[safeSortBy] = sortOrder;
+
+        const [totalRecords, users] = await Promise.all([
+            User.countDocuments(dbQuery),
+            User.find(dbQuery)
+                .select("full_name email mobile department designation group district gender")
+                .populate("group", "group_name")
+                .populate("district", "name")
+                .sort(sortOptions)
+                .skip((page - 1) * limit)
+                .limit(limit)
+                .lean()
+        ]);
+
+        return res.status(STATUS.OK).json({
+            status: STATUS.OK,
+            data: users,
+            pagination: {
+                totalRecords,
+                currentPage: page,
+                totalPages: Math.ceil(totalRecords / limit) || 1,
+                limit
+            }
+        });
+
+    } catch (error) {
+        console.error("Error fetching eligible users for training:", error);
+        return res.status(STATUS.INTERNAL_SERVER_ERROR).json({
+            message: "Failed to fetch eligible users",
+            status: STATUS.INTERNAL_SERVER_ERROR
+        });
+    }
+};
+
 exports.enrollInTraining = async (req, res) => {
     const { trainingId } = req.params;
     const { userId } = req.body;
@@ -633,7 +714,10 @@ exports.enrollInTraining = async (req, res) => {
             return res.status(STATUS.OK).json({ message: "Training not found", status: STATUS.NOT_FOUND });
         }
 
-        if (training.t_eligibility && training.t_eligibility.length > 0) {
+        const category = await TrainingCategory.find({ name: 'Mandatory' }).lean();
+        const isMandatory = category.length > 0 && training.t_category && training.t_category.toString() === category[0]._id.toString();
+
+        if (isMandatory && training.t_eligibility && training.t_eligibility.length > 0) {
             if (!user.group) {
                 return res.status(STATUS.OK).json({
                     message: "This training is restricted to specific groups. Please update your profile.",
